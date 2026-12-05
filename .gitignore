@@ -45,3 +45,8 @@ legacy-backup/
 # Isolated git worktrees
 .worktrees/
 .agents/
+
+# Local screenshot scratch folders
+tmp-screens/
+artifacts/
+aside-screens/
