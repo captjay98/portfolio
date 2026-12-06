@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { ChevronDown, ChevronUp, MessagesSquare, Users } from "lucide-react";
 import { visitorService } from "@app/services/visitorService";
-import { getOrCreateSessionId } from "@app/utils/sessionId";
 
 interface VisitorCounterProps {
   className?: string;
@@ -27,38 +26,30 @@ const VisitorCounter: React.FC<VisitorCounterProps> = ({ className = "" }) => {
   const [count, setCount] = useState<number>(0);
   const [loading, setLoading] = useState(false);
 
-  // Record visit on mount via Cloudflare endpoint in background (non-blocking)
+  // Listen for site-wide tracker count updates and fetch initial count as fallback
   useEffect(() => {
-    const recordVisit = async () => {
+    const onCountUpdate = (e: Event) => {
+      const detail = (e as CustomEvent<number>).detail;
+      if (typeof detail === "number") {
+        setCount(detail);
+      }
+    };
+    window.addEventListener("portfolio:visitor-count", onCountUpdate);
+
+    const fetchInitial = async () => {
       try {
-        const sessionId = getOrCreateSessionId();
-        const res = await fetch("/api/visitors/record", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            page: window.location.pathname,
-            session_id: sessionId,
-          }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          // Total visits count, including bots — per site owner's preference
-          if (typeof data.count === "number") {
-            setCount(data.count);
-          }
-        }
-      } catch (error) {
-        console.error("Error recording visit:", error);
+        const total = await visitorService.getVisitorCount();
+        if (total > 0) setCount((prev) => (prev > 0 ? prev : total));
+      } catch {
+        // ignore
       }
     };
 
-    if (typeof window !== "undefined") {
-      if ("requestIdleCallback" in window) {
-        (window as any).requestIdleCallback(recordVisit);
-      } else {
-        setTimeout(recordVisit, 100);
-      }
-    }
+    const timer = setTimeout(fetchInitial, 400);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("portfolio:visitor-count", onCountUpdate);
+    };
   }, []);
 
   // Update count periodically (every 60s)

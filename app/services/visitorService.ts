@@ -10,7 +10,24 @@ export type VisitorSessionGroup = {
   last_seen: string;
   user_agent: string;
   country_name: string | null;
+  country_code?: string | null;
+  scheme?: string | null;
+  last_page?: string | null;
 };
+
+export interface VisitorAnalyticsData {
+  totalVisits: number;
+  readerSessions: number;
+  v2Sessions: number;
+  legacyUnique: number;
+  today: { hits: number; sessions: number };
+  last7d: { hits: number; sessions: number };
+  dailyTrend: Array<{ date: string; label: string; visits: number; readers: number }>;
+  countries: Array<{ code: string; country: string; count: number }>;
+  topPages: Array<{ page: string; hits: number; readers: number }>;
+  topReferrers: Array<{ source: string; hits: number }>;
+  sessions: VisitorSessionGroup[];
+}
 
 const isServer = typeof window === "undefined";
 
@@ -55,6 +72,12 @@ export const visitorService = {
     } catch (e) {
       console.error("Failed to record visit:", e);
     }
+  },
+
+  getAnalytics: async (): Promise<VisitorAnalyticsData> => {
+    const res = await fetch("/api/visitors/analytics");
+    if (!res.ok) throw new Error("Failed to load visitor analytics");
+    return await res.json();
   },
 
   getVisitorCount: async (): Promise<number> => {

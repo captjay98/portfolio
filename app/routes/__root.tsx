@@ -4,11 +4,72 @@ import '@app/globals.css'
 import { ThemeProvider } from '@app/components/layout/theme-provider'
 import { Navbar } from '@app/components/layout/navbar'
 import { NotFound } from '@app/components/NotFound'
+import { getOrCreateSessionId } from '@app/utils/sessionId'
+
+const INTERNAL_HOSTS = new Set([
+  'jamalibrahim.dev',
+  'www.jamalibrahim.dev',
+  'portfolio.captjay98.workers.dev',
+  'localhost',
+  '127.0.0.1',
+])
+
+function getExternalReferrer(): string {
+  if (typeof document === 'undefined' || !document.referrer) return ''
+  try {
+    const refUrl = new URL(document.referrer)
+    if (INTERNAL_HOSTS.has(refUrl.hostname.toLowerCase())) return ''
+    return refUrl.origin + refUrl.pathname
+  } catch {
+    return ''
+  }
+}
 
 export const RootComponent = () => {
   const routerState = useRouterState()
   const pathname = routerState.location.pathname
   const isAdmin = pathname.startsWith('/admin')
+  const hasRecordedLandingRef = React.useRef(false)
+
+  // Site-wide silent pageview tracker across all public routes
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || isAdmin) return
+
+    const externalReferrer = hasRecordedLandingRef.current ? '' : getExternalReferrer()
+    hasRecordedLandingRef.current = true
+
+    const record = async () => {
+      try {
+        const sessionId = getOrCreateSessionId()
+        const res = await fetch('/api/visitors/record', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            page: pathname || '/',
+            session_id: sessionId,
+            referrer: externalReferrer,
+          }),
+        })
+        if (res.ok) {
+          const data = await res.json()
+          if (typeof data.count === 'number') {
+            window.dispatchEvent(
+              new CustomEvent('portfolio:visitor-count', { detail: data.count }),
+            )
+          }
+        }
+      } catch {
+        // Non-blocking telemetry — ignore network failures
+      }
+    }
+
+    if ('requestIdleCallback' in window) {
+      const id = (window as any).requestIdleCallback(record)
+      return () => (window as any).cancelIdleCallback?.(id)
+    }
+    const timer = setTimeout(record, 150)
+    return () => clearTimeout(timer)
+  }, [pathname, isAdmin])
 
   return (
     <html lang="en" suppressHydrationWarning>

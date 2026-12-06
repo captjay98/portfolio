@@ -74,31 +74,82 @@ export async function handleApiRequest(request: Request, env: any, ctx: any): Pr
       const countryCode = cf?.country || body.country_code || "Unknown";
       const countryName = cf?.city ? `${cf.city}, ${countryCode}` : body.country_name || countryCode;
       const userAgent = request.headers.get("user-agent") || body.user_agent || "";
-      const referrer = request.headers.get("referer") || body.referrer || "";
+      const pagePath = typeof body.page === "string" && body.page.startsWith("/") ? body.page : "/";
       const now = new Date().toISOString();
 
-      // Skip obvious bots / headless browsers / monitors so human numbers stay honest
-      // High-confidence bot tokens only — deliberately NO loose substrings
-      // like "preview"/"fetch"/"scan"/"monitor"/"uptime", which collided with
-      // real traffic (e.g. Safari Technology Preview, some webview UAs).
-      // In-app browsers (Instagram/TikTok/etc.) are real traffic and pass.
-      // VPN users pass too — nothing here keys on IP or geography.
-      const BOT_PATTERN = /(?:^|[\s\/\);])(?:bot|crawler|spider|slurp|headless(?:chrome)?|puppeteer|playwright|phantomjs|python-requests|python-urllib|curl\/|wget\b|axios\/|node-fetch\b|go-http-client|java\/|okhttp|libwww-perl|lighthouse|pagespeed|pingdom|uptimebot|statuscake|site24x7|datadog|newrelic|facebookexternalhit|whatsapp\/|telegrambot|twitterbot|slackbot|discordapp|embedly|quora link preview|vkshare|pinterestbot|yandexbot|yandeximages|baiduspider|duckduckbot|bingpreview|sogou|exabot|facebot|ia_archiver|fossick|dataprovider)\b|\w+bot\b|(?:preview|fetch|scan|monitor|uptime)\/|(?:^|[\s\/\);])(?:preview|scan)\/\d/i;
-      if (BOT_PATTERN.test(userAgent) || !userAgent) {
-        const [botRes] = await db.select({ count: sql<number>`count(distinct ${schema.visitors.session_id})` }).from(schema.visitors);
-        return json({ success: true, count: botRes?.count || 0, unique: botRes?.count || 0, skipped: "bot" });
+      // Never record admin routes
+      if (pagePath.startsWith("/admin")) {
+        const [totalRes] = await db.select({ count: sql<number>`count(*)` }).from(schema.visitors);
+        return json({ success: true, count: totalRes?.count || 0, skipped: "admin" });
       }
 
-      // Dedupe: one record per session+page within a 30-minute window,
-      // so refreshes and in-page navigation don't inflate the log
+      // Only store external referrers sent from document.referrer (never self-origin fetch Referer)
+      let cleanReferrer = "";
+      if (typeof body.referrer === "string" && body.referrer.trim()) {
+        try {
+          const refUrl = new URL(body.referrer.trim());
+          const host = refUrl.hostname.toLowerCase();
+          const internalHosts = new Set([
+            "jamalibrahim.dev",
+            "www.jamalibrahim.dev",
+            "portfolio.captjay98.workers.dev",
+            "localhost",
+            "127.0.0.1",
+          ]);
+          if (!internalHosts.has(host) && (refUrl.protocol === "http:" || refUrl.protocol === "https:")) {
+            cleanReferrer = `${refUrl.origin}${refUrl.pathname}`.slice(0, 300);
+          }
+        } catch {
+          cleanReferrer = "";
+        }
+      }
+
+      // Skip obvious bots / headless browsers / monitors + cloud datacenter ASNs
+      const BOT_PATTERN = /(?:^|[\s\/\);])(?:bot|crawler|spider|slurp|headless(?:chrome)?|puppeteer|playwright|phantomjs|python-requests|python-urllib|curl\/|wget\b|axios\/|node-fetch\b|go-http-client|java\/|okhttp|libwww-perl|lighthouse|pagespeed|pingdom|uptimebot|statuscake|site24x7|datadog|newrelic|facebookexternalhit|whatsapp\/|telegrambot|twitterbot|slackbot|discordapp|embedly|quora link preview|vkshare|pinterestbot|yandexbot|yandeximages|baiduspider|duckduckbot|bingpreview|sogou|exabot|facebot|ia_archiver|fossick|dataprovider)\b|\w+bot\b|(?:preview|fetch|scan|monitor|uptime)\/|(?:^|[\s\/\);])(?:preview|scan)\/\d/i;
+      const CLOUD_DATACENTER_ASNS = new Set([
+        16509, 14618, // AWS
+        15169, 396982, // Google Cloud
+        8075, // Azure
+        14061, // DigitalOcean
+        24940, // Hetzner
+        16276, // OVH
+        63949, // Linode / Akamai Cloud
+        31898, // Oracle Cloud
+        20473, // Vultr
+        45102, // Alibaba Cloud
+      ]);
+      const cfAsn = typeof cf?.asn === "number" ? cf.asn : Number(cf?.asn);
+      if (BOT_PATTERN.test(userAgent) || !userAgent || (Number.isFinite(cfAsn) && CLOUD_DATACENTER_ASNS.has(cfAsn))) {
+        const [totalRes] = await db.select({ count: sql<number>`count(*)` }).from(schema.visitors);
+        return json({ success: true, count: totalRes?.count || 0, skipped: "bot" });
+      }
+
+      // Burst / session-churn guard: if one IP spawns >= 3 distinct session_ids in 60s, it's a stateless scraper
+      const burstWindow = new Date(Date.now() - 60 * 1000).toISOString();
+      const [burstRes] = await db
+        .select({ count: sql<number>`count(distinct ${schema.visitors.session_id})` })
+        .from(schema.visitors)
+        .where(
+          and(
+            eq(schema.visitors.ip_address, clientIp),
+            gt(schema.visitors.timestamp, burstWindow),
+          ),
+        );
+      if ((burstRes?.count || 0) >= 3) {
+        const [totalRes] = await db.select({ count: sql<number>`count(*)` }).from(schema.visitors);
+        return json({ success: true, count: totalRes?.count || 0, skipped: "burst" });
+      }
+
+      // Dedupe: one record per session+page within a 30-minute window
+      const sessionId = body.session_id || crypto.randomUUID();
       const windowStart = new Date(Date.now() - 30 * 60 * 1000).toISOString();
       const [recent] = await db
         .select({ id: schema.visitors.id })
         .from(schema.visitors)
         .where(
           and(
-            eq(schema.visitors.session_id, body.session_id || ""),
-            eq(schema.visitors.page, body.page || "/"),
+            eq(schema.visitors.session_id, sessionId),
+            eq(schema.visitors.page, pagePath),
             gt(schema.visitors.timestamp, windowStart),
           ),
         )
@@ -110,10 +161,10 @@ export async function handleApiRequest(request: Request, env: any, ctx: any): Pr
           timestamp: now,
           ip_address: clientIp,
           user_agent: userAgent,
-          referrer: referrer,
-          page: body.page || "/",
+          referrer: cleanReferrer || null,
+          page: pagePath,
           visit_count: 1,
-          session_id: body.session_id || crypto.randomUUID(),
+          session_id: sessionId,
           scheme: "v2",
           country_code: countryCode,
           country_name: countryName,
@@ -125,6 +176,221 @@ export async function handleApiRequest(request: Request, env: any, ctx: any): Pr
       const [res] = await db.select({ count: sql<number>`count(*)` }).from(schema.visitors);
       const [uniq] = await db.select({ count: sql<number>`count(distinct ${schema.visitors.session_id})` }).from(schema.visitors);
       return json({ success: true, count: res?.count || 0, unique: uniq?.count || 0 });
+    }
+
+    if (path === "visitors/analytics" && method === "GET") {
+      const tokens = ["bot", "crawl", "spider", "slurp", "headless", "fossick", "dataprovider", "bingpreview"];
+      const nowMs = Date.now();
+      const todayStart = `${new Date(nowMs).toISOString().slice(0, 10)}T00:00:00.000Z`;
+      const sevenDaysAgo = new Date(nowMs - 7 * 24 * 60 * 60 * 1000).toISOString();
+      const thirtyDaysAgo = new Date(nowMs - 29 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10) + "T00:00:00.000Z";
+
+      const [
+        totalRes,
+        v2Res,
+        legacyRes,
+        todayRes,
+        last7dRes,
+        dailyRows,
+        countryRows,
+        pageRows,
+        referrerRows,
+        sessionGroups,
+        latestMeta,
+      ] = await Promise.all([
+        db.select({ count: sql<number>`count(*)` }).from(schema.visitors),
+        db
+          .select({ count: sql<number>`count(distinct ${schema.visitors.session_id})` })
+          .from(schema.visitors)
+          .where(eq(schema.visitors.scheme, "v2")),
+        db
+          .select({ count: sql<number>`count(distinct ${schema.visitors.ip_address})` })
+          .from(schema.visitors)
+          .where(
+            and(
+              eq(schema.visitors.scheme, "legacy"),
+              isNotNull(schema.visitors.ip_address),
+              ...tokens.map((t) => notLike(schema.visitors.user_agent, `%${t}%`)),
+            ),
+          ),
+        db
+          .select({
+            hits: sql<number>`count(*)`,
+            sessions: sql<number>`count(distinct ${schema.visitors.session_id})`,
+          })
+          .from(schema.visitors)
+          .where(gte(schema.visitors.timestamp, todayStart)),
+        db
+          .select({
+            hits: sql<number>`count(*)`,
+            sessions: sql<number>`count(distinct ${schema.visitors.session_id})`,
+          })
+          .from(schema.visitors)
+          .where(gte(schema.visitors.timestamp, sevenDaysAgo)),
+        db
+          .select({
+            day: sql<string>`substr(${schema.visitors.timestamp}, 1, 10)`,
+            visits: sql<number>`count(*)`,
+            readers: sql<number>`count(distinct ${schema.visitors.session_id})`,
+          })
+          .from(schema.visitors)
+          .where(gte(schema.visitors.timestamp, thirtyDaysAgo))
+          .groupBy(sql`substr(${schema.visitors.timestamp}, 1, 10)`),
+        db
+          .select({
+            code: schema.visitors.country_code,
+            count: sql<number>`count(*)`,
+          })
+          .from(schema.visitors)
+          .groupBy(schema.visitors.country_code)
+          .orderBy(desc(sql`count(*)`)),
+        db
+          .select({
+            page: schema.visitors.page,
+            hits: sql<number>`count(*)`,
+            readers: sql<number>`count(distinct ${schema.visitors.session_id})`,
+          })
+          .from(schema.visitors)
+          .where(notLike(schema.visitors.page, "/admin%"))
+          .groupBy(schema.visitors.page)
+          .orderBy(desc(sql`count(*)`))
+          .limit(10),
+        db
+          .select({
+            referrer: schema.visitors.referrer,
+            hits: sql<number>`count(*)`,
+          })
+          .from(schema.visitors)
+          .where(isNotNull(schema.visitors.referrer))
+          .groupBy(schema.visitors.referrer),
+        db
+          .select({
+            session_id: schema.visitors.session_id,
+            hits: sql<number>`count(*)`,
+            pages: sql<number>`count(distinct ${schema.visitors.page})`,
+            first_seen: sql<string>`min(${schema.visitors.timestamp})`,
+            last_seen: sql<string>`max(${schema.visitors.timestamp})`,
+            user_agent: sql<string>`max(${schema.visitors.user_agent})`,
+            scheme: sql<string>`max(${schema.visitors.scheme})`,
+          })
+          .from(schema.visitors)
+          .groupBy(schema.visitors.session_id)
+          .orderBy(desc(sql`max(${schema.visitors.timestamp})`))
+          .limit(200),
+        db
+          .select({
+            session_id: schema.visitors.session_id,
+            country_name: schema.visitors.country_name,
+            country_code: schema.visitors.country_code,
+            page: schema.visitors.page,
+          })
+          .from(schema.visitors)
+          .groupBy(schema.visitors.session_id)
+          .having(sql`max(${schema.visitors.timestamp})`),
+      ]);
+
+      // Zero-fill 30-day trend
+      const dailyMap = new Map(dailyRows.map((r) => [r.day, r]));
+      const dailyTrend: Array<{ date: string; label: string; visits: number; readers: number }> = [];
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date(nowMs - i * 24 * 60 * 60 * 1000);
+        const key = d.toISOString().slice(0, 10);
+        const label = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        const row = dailyMap.get(key);
+        dailyTrend.push({
+          date: key,
+          label,
+          visits: row?.visits || 0,
+          readers: row?.readers || 0,
+        });
+      }
+
+      // Normalize country_code -> full English country name
+      let regionNames: Intl.DisplayNames | null = null;
+      try {
+        regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+      } catch {
+        regionNames = null;
+      }
+      const countryTotals = new Map<string, { code: string; country: string; count: number }>();
+      for (const r of countryRows) {
+        const rawCode = (r.code || "Unknown").trim().toUpperCase();
+        const isIso2 = /^[A-Z]{2}$/.test(rawCode);
+        const label = isIso2 && regionNames ? regionNames.of(rawCode) || rawCode : "Unknown";
+        const key = isIso2 ? rawCode : "UNKNOWN";
+        const existing = countryTotals.get(key);
+        if (existing) {
+          existing.count += r.count;
+        } else {
+          countryTotals.set(key, { code: isIso2 ? rawCode : "??", country: label, count: r.count });
+        }
+      }
+      const countries = Array.from(countryTotals.values()).sort((a, b) => b.count - a.count);
+
+      // Normalize external referrers by domain, stripping self-referrers
+      const internalHosts = new Set([
+        "jamalibrahim.dev",
+        "www.jamalibrahim.dev",
+        "portfolio.captjay98.workers.dev",
+        "localhost",
+        "127.0.0.1",
+      ]);
+      const refTotals = new Map<string, number>();
+      for (const r of referrerRows) {
+        if (!r.referrer) continue;
+        try {
+          const u = new URL(r.referrer);
+          let host = u.hostname.toLowerCase();
+          if (internalHosts.has(host)) continue;
+          // Collapse common mobile/link-shim subdomains (l.instagram.com -> instagram.com, m.facebook.com -> facebook.com)
+          host = host.replace(/^(?:www|m|l|lm|mobile|t)\./, "");
+          refTotals.set(host, (refTotals.get(host) || 0) + r.hits);
+        } catch {
+          // ignore malformed referrer
+        }
+      }
+      const topReferrers = Array.from(refTotals.entries())
+        .map(([source, hits]) => ({ source, hits }))
+        .sort((a, b) => b.hits - a.hits)
+        .slice(0, 10);
+
+      const metaBySession = new Map(latestMeta.map((m) => [m.session_id, m]));
+      const sessions = sessionGroups.map((g) => {
+        const meta = metaBySession.get(g.session_id);
+        return {
+          ...g,
+          country_name: meta?.country_name ?? null,
+          country_code: meta?.country_code ?? null,
+          last_page: meta?.page ?? "/",
+        };
+      });
+
+      const v2 = v2Res[0]?.count || 0;
+      const legacy = legacyRes[0]?.count || 0;
+
+      return json({
+        totalVisits: totalRes[0]?.count || 0,
+        readerSessions: v2 + legacy,
+        v2Sessions: v2,
+        legacyUnique: legacy,
+        today: {
+          hits: todayRes[0]?.hits || 0,
+          sessions: todayRes[0]?.sessions || 0,
+        },
+        last7d: {
+          hits: last7dRes[0]?.hits || 0,
+          sessions: last7dRes[0]?.sessions || 0,
+        },
+        dailyTrend,
+        countries,
+        topPages: pageRows.map((p) => ({
+          page: p.page || "/",
+          hits: p.hits,
+          readers: p.readers,
+        })),
+        topReferrers,
+        sessions,
+      });
     }
 
     if (path === "visitors/stats" && method === "GET") {
