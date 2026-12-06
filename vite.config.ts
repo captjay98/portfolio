@@ -2,7 +2,6 @@ import { defineConfig } from 'vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import { cloudflare } from '@cloudflare/vite-plugin'
 import viteReact from '@vitejs/plugin-react'
-import tsconfigPaths from 'vite-tsconfig-paths'
 import { resolve } from 'path'
 
 export default defineConfig({
@@ -12,12 +11,12 @@ export default defineConfig({
       srcDirectory: 'app',
     }),
     viteReact(),
-    tsconfigPaths(),
   ],
   resolve: {
+    tsconfigPaths: true,
     alias: {
-      '@app': resolve(__dirname, './app'),
-      '@': resolve(__dirname, './app'),
+      '@app': resolve(import.meta.dirname, './app'),
+      '@': resolve(import.meta.dirname, './app'),
     },
   },
   server: {

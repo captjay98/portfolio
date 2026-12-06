@@ -5,7 +5,7 @@ import { currentTechStackService } from '@app/services/currentTechStackService'
 import { projectService } from '@app/services/projectService'
 import { blogService } from '@app/services/blogService'
 import LucideIcon from '@app/components/LucideIcon'
-import { ArrowUpRight, BookOpen, Briefcase, Calendar, Clock, ExternalLink, FileText, Github, Sparkles } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Briefcase, Calendar, Clock, ExternalLink, FileText, Github, Mail } from 'lucide-react'
 import { ProjectImage } from '@app/components/projects/ProjectImage'
 import * as React from 'react'
 
@@ -18,7 +18,7 @@ const fetchData = async () => {
       projectService.getProjectsWithDetails(),
       blogService.getPublishedPosts(),
     ])
-      const featuredOrder = ['LivestockAI', 'ClearCut', 'NIPSMAP', 'ProJavi', 'OneSecOS', 'DeliveryNexus', 'SchoolTry K12'];
+      const featuredOrder = ['LivestockAI', 'DeliveryNexus', 'OneSecOS', 'ProJavi', 'NIPSMAP', 'Tatsuniya'];
       const rawFeatured = (allProjects || []).filter((p: any) => p.featured && !p.is_archived);
       const featuredProjects = [...rawFeatured].sort((a: any, b: any) => {
         const idxA = featuredOrder.indexOf(a.name);
@@ -70,7 +70,7 @@ function Home() {
           </h1>
 
           <p className="font-serif italic text-lg sm:text-2xl text-light-subtle dark:text-[#d9d7d3]/85 leading-relaxed">
-            Software engineer crafting resilient distributed systems, product ecosystems, and thoughtful mobile and web applications.
+            Software engineer crafting resilient distributed systems, AI-powered products, and thoughtful mobile and web applications.
           </p>
 
           {/* Social Pill Buttons */}
@@ -89,12 +89,21 @@ function Home() {
               </a>
             ))}
 
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-full text-xs font-mono text-[#0a0e14] bg-[#e6b450] hover:bg-[#e6b450]/90 font-medium transition-all duration-200"
+            >
+              <Mail size={14} />
+              <span>Get in Touch</span>
+              <ArrowUpRight size={12} />
+            </Link>
+
             {profile?.resume_url && (
               <a
                 href={profile.resume_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-full text-xs font-mono text-[#0a0e14] bg-[#e6b450] hover:bg-[#e6b450]/90 font-medium transition-all duration-200"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-1.5 rounded-full text-xs font-mono text-light-text dark:text-dark-text border border-light-subtle/20 dark:border-dark-subtle/20 bg-light-background/60 dark:bg-[#131721]/70 hover:border-[#e6b450]/60 hover:text-[#e6b450] transition-all duration-200"
               >
                 <FileText size={14} />
                 <span>Curriculum Vitae</span>
@@ -107,51 +116,11 @@ function Home() {
         {/* Conversational Narrative */}
         <div className="py-10 space-y-5 text-base sm:text-lg leading-relaxed text-light-text/90 dark:text-[#d9d7d3]/90">
           <p>
-            Hello, I&apos;m Jamal (also <span className="text-[#e6b450] font-medium">CaptJay</span>). I am a software engineer who loves the craft of building things. My journey in tech began with tinkering, spending countless hours flashing custom ROMs, bricking, and patiently reviving my devices. I started dabbling in software engineering, which led me to the ALX SWE program (Cohort 5), turning that hands-on curiosity into a lifelong craft.
+            Hello, I&apos;m Jamal (also <span className="text-[#e6b450] font-medium">CaptJay</span>). I&apos;m a software engineer who genuinely loves building things. My path into tech started with tinkering—spending countless hours flashing custom ROMs, bricking phones, and patiently bringing them back to life. That curiosity drew me into software engineering and the ALX SWE program (Cohort 5), turning a hands-on obsession into a lifelong craft.
           </p>
 
           <p>
-            Today, I build web applications, cross-platform mobile platforms, and robust backend architectures. I work primarily with{' '}
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium border border-[#39bae6]/40 bg-[#39bae6]/10 text-[#39bae6]">
-              Flutter
-            </span>
-            ,{' '}
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium border border-[#aad94c]/40 bg-[#aad94c]/10 text-[#aad94c]">
-              React
-            </span>
-            ,{' '}
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium border border-[#aad94c]/40 bg-[#aad94c]/10 text-[#aad94c]">
-              TanStack
-            </span>
-            ,{' '}
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium border border-[#e6b450]/40 bg-[#e6b450]/10 text-[#e6b450]">
-              FastAPI
-            </span>
-            , and{' '}
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium border border-[#e6b450]/40 bg-[#e6b450]/10 text-[#e6b450]">
-              Laravel
-            </span>{' '}
-            across{' '}
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium border border-[#f07178]/40 bg-[#f07178]/10 text-[#f07178]">
-              GCP
-            </span>{' '}
-            and{' '}
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium border border-[#f07178]/40 bg-[#f07178]/10 text-[#f07178]">
-              AWS
-            </span>
-            , frequently integrating autonomous agentic workflows and LLMs into production using the{' '}
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium border border-[#d2a6ff]/40 bg-[#d2a6ff]/10 text-[#d2a6ff]">
-              Gemini SDK
-            </span>
-            ,{' '}
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium border border-[#d2a6ff]/40 bg-[#d2a6ff]/10 text-[#d2a6ff]">
-              Strands
-            </span>
-            , and{' '}
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-medium border border-[#d2a6ff]/40 bg-[#d2a6ff]/10 text-[#d2a6ff]">
-              AWS Bedrock
-            </span>
-            . I spend most of my time building systems while thoroughly enjoying the process.
+            Today, I design and ship web applications, cross-platform mobile experiences, and resilient backend architectures, increasingly weaving production AI and agentic workflows into real-world products. I care about dependable engineering, thoughtful interfaces, and enjoying the process of building systems that last.
           </p>
 
           <p className="text-light-subtle dark:text-dark-subtle text-sm font-serif italic border-l-2 border-[#e6b450]/50 pl-4 py-1">
@@ -181,7 +150,7 @@ function Home() {
           const renderTechBadge = (tech: any) => (
             <span
               key={tech.id}
-              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-light-background/90 dark:bg-[#0a0e14] border border-light-subtle/15 dark:border-[#1e2430] text-xs font-mono text-light-text dark:text-[#d9d7d3] hover:border-[#e6b450]/40 hover:text-[#e6b450] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 rounded-md bg-light-background/90 dark:bg-[#0a0e14] border border-light-subtle/15 dark:border-[#1e2430] text-[11px] sm:text-xs font-mono text-light-text dark:text-[#d9d7d3] hover:border-[#e6b450]/40 hover:text-[#e6b450] transition-colors whitespace-nowrap"
             >
               {tech.icon && (
                 <img
@@ -220,9 +189,9 @@ function Home() {
                   return (
                     <div
                       key={stack.id}
-                      className="px-3.5 py-2 sm:px-5 sm:py-2.5 flex items-center gap-2.5 sm:gap-6 hover:bg-light-subtle/5 dark:hover:bg-white/[0.02] transition-colors"
+                      className="px-3 py-2 sm:px-5 sm:py-2.5 flex items-center gap-2 sm:gap-6 hover:bg-light-subtle/5 dark:hover:bg-white/[0.02] transition-colors"
                     >
-                      <div className="w-20 sm:w-28 flex-shrink-0 flex items-center gap-1.5 sm:gap-2">
+                      <div className="w-[5.25rem] sm:w-28 flex-shrink-0 flex items-center gap-1.5 sm:gap-2">
                         <span className={`w-1.5 h-1.5 rounded-full ${theme.dot} shrink-0`}></span>
                         <span className={`text-xs font-mono uppercase tracking-wider font-semibold ${theme.text} truncate`}>
                           {stackName}
@@ -249,7 +218,8 @@ function Home() {
                     Recent Writings
                   </h2>
                   <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-light-subtle/10 dark:bg-[#131721] text-light-subtle dark:text-dark-subtle border border-light-subtle/15 dark:border-[#1e2430]">
-                    {recentPosts.slice(0, 3).length} entries
+                    {recentPosts.slice(0, 3).length}{' '}
+                    {recentPosts.slice(0, 3).length === 1 ? 'entry' : 'entries'}
                   </span>
                 </div>
                 <p className="text-xs font-mono text-light-subtle dark:text-dark-subtle mt-0.5">
@@ -268,8 +238,9 @@ function Home() {
 
             <div className="space-y-3">
               {recentPosts.slice(0, 3).map((post: any) => {
-                const dateStr = post.published_at
-                  ? new Date(post.published_at).toLocaleDateString('en-US', {
+                const rawDate = post.published_at || post.date
+                const dateStr = rawDate
+                  ? new Date(rawDate).toLocaleDateString('en-US', {
                       month: 'short',
                       day: 'numeric',
                       year: 'numeric',
@@ -373,12 +344,6 @@ function Home() {
                             <span>&middot;</span>
                             <span className="text-[10px] uppercase tracking-wider">{primaryCategory}</span>
                           </div>
-
-                          {project.featured && (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#e6b450]">
-                              <Sparkles size={11} /> Featured
-                            </span>
-                          )}
                         </div>
 
                         {/* Title */}

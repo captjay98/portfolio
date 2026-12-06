@@ -72,11 +72,16 @@ const navSections: NavSection[] = [
 ]
 
 export const Route = createFileRoute('/admin')({
-  loader: async ({ context, location }) => {
-    const request = (context as any).request as Request | undefined
+  beforeLoad: async ({ context, location }) => {
+    const isLogin = location.pathname === '/admin/login' || location.pathname === '/admin/login/'
+    if (isLogin) {
+      return { user: null }
+    }
+
+    const request = (context as any)?.request as Request | undefined
     const user = await authService.getCurrentUser(request)
-    
-    if (!user && location.pathname !== '/admin/login') {
+
+    if (!user) {
       throw redirect({
         to: '/admin/login',
         search: {
@@ -93,12 +98,12 @@ export const Route = createFileRoute('/admin')({
 function AdminLayout() {
   const routerState = useRouterState()
   const pathname = routerState.location.pathname
-  const { user } = Route.useLoaderData()
+  const { user } = Route.useRouteContext()
   const router = useRouter()
   const { logout } = useAuth()
   const [isMobileOpen, setIsMobileOpen] = React.useState(false)
 
-  if (pathname === '/admin/login') {
+  if (pathname === '/admin/login' || pathname === '/admin/login/') {
     return <Outlet />
   }
 

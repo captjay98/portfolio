@@ -110,7 +110,7 @@ function Blog() {
                       {post.read_count !== undefined && (
                         <span className="flex items-center gap-1 text-light-subtle dark:text-dark-subtle/80">
                           <Eye size={12} />
-                          {post.read_count} reads
+                          {post.read_count} {post.read_count === 1 ? 'read' : 'reads'}
                         </span>
                       )}
                       <div className="flex items-center">

@@ -10,7 +10,9 @@ export interface UserSession {
 export const authService = {
   getCurrentUser: async (request?: Request): Promise<UserSession | null> => {
     if (isServer) {
-      const req = request || (globalThis as any).__currentRequest__;
+      const g = globalThis as any;
+      const reqCtx = typeof g.__getRequestContext__ === "function" ? g.__getRequestContext__() : undefined;
+      const req = request || reqCtx?.request || g.__currentRequest__;
       if (!req) return null;
       const cookieHeader = req.headers?.get ? req.headers.get("cookie") || "" : "";
       const match = cookieHeader.match(/admin_session=([^;]+)/);

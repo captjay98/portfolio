@@ -95,6 +95,43 @@ function BlogPost() {
   }
 
   const { post, categoryFilters, author, seriesData, seriesPosts } = data as any
+  const [readCount, setReadCount] = React.useState<number>(post.read_count ?? 0)
+
+  React.useEffect(() => {
+    setReadCount(post.read_count ?? 0)
+    if (!post?.id) return
+
+    const storageKey = `blog_read_${post.id}`
+    try {
+      if (sessionStorage.getItem(storageKey)) return
+    } catch {}
+
+    let cancelled = false
+    blogService
+      .incrementReadCount(post.id)
+      .then((updatedCount) => {
+        if (cancelled) return
+        if (typeof updatedCount === 'number' && !Number.isNaN(updatedCount)) {
+          setReadCount(updatedCount)
+        }
+        try {
+          sessionStorage.setItem(storageKey, '1')
+        } catch {}
+      })
+      .catch(() => {})
+
+    return () => {
+      cancelled = true
+    }
+  }, [post.id, post.read_count])
+
+  const postCategories = React.useMemo(() => {
+    if (!Array.isArray(post.category_ids) || !Array.isArray(categoryFilters)) return []
+    return categoryFilters.filter(
+      (cat: any) =>
+        post.category_ids.includes(cat.value) || post.category_ids.includes(cat.label),
+    )
+  }, [post.category_ids, categoryFilters])
 
   const formattedDate = new Date(post.date || post.published_at).toLocaleDateString('en-US', {
     year: 'numeric',
@@ -131,12 +168,12 @@ function BlogPost() {
               <Clock size={12} />
               {post.reading_time?.includes('min') ? post.reading_time : `${post.reading_time || '5'} min read`}
             </span>
-            {post.read_count !== undefined && (
+            {readCount !== undefined && (
               <>
                 <span>•</span>
                 <span className="flex items-center gap-1">
                   <BookOpen size={12} />
-                  {post.read_count} reads
+                  {readCount} {readCount === 1 ? 'read' : 'reads'}
                 </span>
               </>
             )}
@@ -153,9 +190,9 @@ function BlogPost() {
           </h1>
 
           {/* Category Tags */}
-          {post.category_ids && categoryFilters && (
+          {postCategories.length > 0 && (
             <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-2">
-              {categoryFilters.map((category: any) => (
+              {postCategories.map((category: any) => (
                 <span
                   key={category.value}
                   className="px-2.5 py-0.5 text-xs font-mono rounded bg-light-subtle/10 dark:bg-[#131721] text-light-subtle dark:text-[#d9d7d3] border border-light-subtle/15 dark:border-[#1e2430]"

@@ -7,6 +7,10 @@ export function getDb(customDb?: D1Database) {
   }
 
   const g = globalThis as any;
+  const reqCtx = typeof g.__getRequestContext__ === 'function' ? g.__getRequestContext__() : undefined;
+  if (reqCtx?.env?.DB) {
+    return drizzle(reqCtx.env.DB, { schema });
+  }
   if (g.DB) {
     return drizzle(g.DB, { schema });
   }

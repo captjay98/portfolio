@@ -648,6 +648,12 @@ export async function handleApiRequest(request: Request, env: any, ctx: any): Pr
           return json({ likes: p?.likes || 0 });
         }
         if (action === "read" && id) {
+          const userAgent = request.headers.get("user-agent") || "";
+          const BOT_PATTERN = /(?:^|[\s\/\);])(?:bot|crawler|spider|slurp|headless(?:chrome)?|puppeteer|playwright|phantomjs|python-requests|python-urllib|curl\/|wget\b|axios\/|node-fetch\b|go-http-client|java\/|okhttp|libwww-perl|lighthouse|pagespeed|pingdom|uptimebot|statuscake|site24x7|datadog|newrelic|facebookexternalhit|whatsapp\/|telegrambot|twitterbot|slackbot|discordapp|embedly|quora link preview|vkshare|pinterestbot|yandexbot|yandeximages|baiduspider|duckduckbot|bingpreview|sogou|exabot|facebot|ia_archiver|fossick|dataprovider)\b|\w+bot\b|(?:preview|fetch|scan|monitor|uptime)\/|(?:^|[\s\/\);])(?:preview|scan)\/\d/i;
+          if (!userAgent || BOT_PATTERN.test(userAgent)) {
+            const [p] = await db.select({ read_count: schema.blogPosts.read_count }).from(schema.blogPosts).where(eq(schema.blogPosts.id, id));
+            return json({ read_count: p?.read_count || 0, skipped: "bot" });
+          }
           await db.update(schema.blogPosts).set({ read_count: sql`${schema.blogPosts.read_count} + 1` }).where(eq(schema.blogPosts.id, id));
           const [p] = await db.select({ read_count: schema.blogPosts.read_count }).from(schema.blogPosts).where(eq(schema.blogPosts.id, id));
           return json({ read_count: p?.read_count || 0 });
