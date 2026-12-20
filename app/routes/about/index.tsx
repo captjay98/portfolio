@@ -4,6 +4,7 @@ import { ExperienceItem } from '@app/about/components/ExperienceItem'
 import { EducationItem } from '@app/about/components/EducationItem'
 import TechnologyCard from '@app/components/TechnologyCard'
 import { getCategoryBgColor, getCategoryDotColor } from '@app/utils/categoryColors'
+import { formatMonthYear } from '@app/lib/date'
 import { Mail } from 'lucide-react'
 import * as React from 'react'
 
@@ -152,18 +153,7 @@ function About() {
 
   const formatDate = (dateString: string): string => {
     if (!dateString) return ''
-    const trimmed = dateString.trim()
-    if (/^\d{4}$/.test(trimmed)) {
-      return trimmed
-    }
-    const date = new Date(trimmed)
-    if (!isNaN(date.getTime())) {
-      return date.toLocaleDateString('en-US', {
-        month: 'short',
-        year: 'numeric',
-      })
-    }
-    return dateString
+    return formatMonthYear(dateString) || dateString
   }
 
   return (

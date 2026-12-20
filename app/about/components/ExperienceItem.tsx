@@ -8,6 +8,7 @@ import {
 import TechnologyCard from "@app/components/TechnologyCard";
 import CategoryCard from "@app/components/CategoryCard";
 import { getCategoryDotColor } from "@app/utils/categoryColors";
+import { formatMonthYear } from "@app/lib/date";
 
 interface ExperienceItemProps {
   experience: ExperienceType;
@@ -27,19 +28,7 @@ export function ExperienceItem({
   // Format date with month and year (instead of just year)
   const formatDate = (dateString: string): string => {
     if (!dateString) return "";
-
-    // Try to extract month and year from various date formats
-    const date = new Date(dateString);
-    if (!isNaN(date.getTime())) {
-      // Valid date - format as Month Year (e.g., "Jan 2021")
-      return date.toLocaleDateString("en-US", {
-        month: "short",
-        year: "numeric",
-      });
-    }
-
-    // If parsing fails, return the original string
-    return dateString;
+    return formatMonthYear(dateString) || dateString;
   };
 
   // Helper function to convert ID arrays to name arrays

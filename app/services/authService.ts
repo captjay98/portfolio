@@ -1,3 +1,5 @@
+import { getSessionFromCookieHeader } from "@app/lib/session";
+
 const isServer = typeof window === "undefined";
 
 export interface UserSession {
@@ -15,24 +17,15 @@ export const authService = {
       const req = request || reqCtx?.request || g.__currentRequest__;
       if (!req) return null;
       const cookieHeader = req.headers?.get ? req.headers.get("cookie") || "" : "";
-      const match = cookieHeader.match(/admin_session=([^;]+)/);
-      if (!match) return null;
-
-      try {
-        const value = decodeURIComponent(match[1]);
-        const parsed = JSON.parse(atob(value));
-        if (parsed && parsed.email) {
-          return {
-            id: parsed.id || "admin",
-            name: parsed.name || "Jamal Ibrahim Umar",
-            email: parsed.email,
-            role: parsed.role || "admin",
-          };
-        }
-      } catch {
-        return null;
-      }
-      return null;
+      const secret = reqCtx?.env?.SESSION_SECRET || g.env?.SESSION_SECRET;
+      const user = await getSessionFromCookieHeader(cookieHeader, secret);
+      if (!user) return null;
+      return {
+        id: user.id || "admin",
+        name: user.name || "Jamal Ibrahim Umar",
+        email: user.email,
+        role: user.role || "admin",
+      };
     }
 
     try {

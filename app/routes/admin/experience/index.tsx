@@ -9,6 +9,7 @@ import {
   MoreHorizontal,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { formatMonthYear } from '@app/lib/date';
 import {
   ExperienceType,
   CategoryType,
@@ -56,8 +57,7 @@ export const Route = createFileRoute('/admin/experience/')({
 
 const formatDate = (dateStr: string | null) => {
   if (!dateStr) return 'Present';
-  const date = new Date(dateStr);
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+  return formatMonthYear(dateStr);
 };
 
 function AdminExperience() {
