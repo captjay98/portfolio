@@ -109,7 +109,7 @@
     "location": "Remote",
     "start_date": "2026-02-01",
     "end_date": null,
-    "description": "Founder of LivestockAI, building Farmhand, AI for livestock farming.",
+    "description": "Founder of LivestockAI, building Farmhand and FarmOps, an AI-native operations and finance platform for commercial livestock farms in Nigeria.",
     "category_ids": [
       "67e993a7001622ce05c2"
     ],
@@ -130,7 +130,7 @@
     "location": "Remote",
     "start_date": "2026-12-01",
     "end_date": null,
-    "description": "Leading engineering and product at OneSecOS.",
+    "description": "Leading engineering at OneSecOS, a multi-tenant security, workforce and facility operations platform for Nigerian and UK organizations.",
     "category_ids": [
       "67e993a7001622ce05c2"
     ],
@@ -153,7 +153,7 @@
     "location": "Remote",
     "start_date": "2025-06-01",
     "end_date": null,
-    "description": "Building software for Eweko's agricultural platform.",
+    "description": "Building Eweko's agricultural marketplace: a Next.js app for buyers, farmers and admins on a NestJS API, with wallets and farmer NIN verification.",
     "category_ids": [
       "67e993a6002bee8a7b4f",
       "67e993a7001622ce05c2"
@@ -180,7 +180,7 @@
     "location": "Remote",
     "start_date": "2024-10-01",
     "end_date": null,
-    "description": "Leading technology strategy and engineering at Projavi.",
+    "description": "CTO at Projavi, leading engineering across a Laravel API with a TypeScript web app and a Flutter mobile app.",
     "category_ids": [
       "67e993a7001622ce05c2"
     ],
@@ -204,7 +204,7 @@
     "location": "Remote",
     "start_date": "2023-03-01",
     "end_date": null,
-    "description": "Founder of DeliveryNexus, logistics software for Nigerian delivery businesses.",
+    "description": "Founder of DeliveryNexus, a multi-tenant commerce and logistics platform: Laravel 12 API, React 19 + TanStack Start web app and Flutter apps.",
     "category_ids": [
       "67e993a7001622ce05c2"
     ],
