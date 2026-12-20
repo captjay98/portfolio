@@ -102,5 +102,124 @@
     "$permissions": [],
     "$databaseId": "portfolio",
     "$collectionId": "experiences"
+  },
+  {
+    "title": "Founder",
+    "company": "LivestockAI",
+    "location": "Remote",
+    "start_date": "2026-02-01",
+    "end_date": null,
+    "description": "Founder of LivestockAI, building Farmhand, AI for livestock farming.",
+    "category_ids": [
+      "67e993a7001622ce05c2"
+    ],
+    "technology_ids": [
+      "67e993b000153788d55c"
+    ],
+    "$id": "abacaddf113445ddb6149447",
+    "$sequence": "5",
+    "$createdAt": "2026-12-20T21:50:00.000+00:00",
+    "$updatedAt": "2026-12-20T21:50:00.000+00:00",
+    "$permissions": [],
+    "$databaseId": "portfolio",
+    "$collectionId": "experiences"
+  },
+  {
+    "title": "CTO",
+    "company": "OneSecOS",
+    "location": "Remote",
+    "start_date": "2026-12-01",
+    "end_date": null,
+    "description": "Leading engineering and product at OneSecOS.",
+    "category_ids": [
+      "67e993a7001622ce05c2"
+    ],
+    "technology_ids": [
+      "67e993af0033b25e25c9",
+      "67e993b000153788d55c",
+      "67e993b0003148bd297b"
+    ],
+    "$id": "1fd52a9c075a467b9fcf7829",
+    "$sequence": "6",
+    "$createdAt": "2026-12-20T21:50:00.000+00:00",
+    "$updatedAt": "2026-12-20T21:50:00.000+00:00",
+    "$permissions": [],
+    "$databaseId": "portfolio",
+    "$collectionId": "experiences"
+  },
+  {
+    "title": "Software Engineer",
+    "company": "Eweko",
+    "location": "Remote",
+    "start_date": "2025-06-01",
+    "end_date": null,
+    "description": "Building software for Eweko's agricultural platform.",
+    "category_ids": [
+      "67e993a6002bee8a7b4f",
+      "67e993a7001622ce05c2"
+    ],
+    "technology_ids": [
+      "67e993ae00257f54f541",
+      "67e993ae0034e1b10952",
+      "67e993ac003e52b71ba3",
+      "67e993ad002516d22dc8",
+      "67e993ad0013fb6dddb3",
+      "67e993b000153788d55c"
+    ],
+    "$id": "4d850c9c73454920ba191bb5",
+    "$sequence": "7",
+    "$createdAt": "2026-12-20T21:50:00.000+00:00",
+    "$updatedAt": "2026-12-20T21:50:00.000+00:00",
+    "$permissions": [],
+    "$databaseId": "portfolio",
+    "$collectionId": "experiences"
+  },
+  {
+    "title": "CTO",
+    "company": "Projavi",
+    "location": "Remote",
+    "start_date": "2024-10-01",
+    "end_date": null,
+    "description": "Leading technology strategy and engineering at Projavi.",
+    "category_ids": [
+      "67e993a7001622ce05c2"
+    ],
+    "technology_ids": [
+      "67e993af0033b25e25c9",
+      "67e993b000153788d55c",
+      "67e993ad002516d22dc8",
+      "67e993b100115a0255a0"
+    ],
+    "$id": "7fa134a61f4c43239ed4b6bd",
+    "$sequence": "8",
+    "$createdAt": "2026-12-20T21:50:00.000+00:00",
+    "$updatedAt": "2026-12-20T21:50:00.000+00:00",
+    "$permissions": [],
+    "$databaseId": "portfolio",
+    "$collectionId": "experiences"
+  },
+  {
+    "title": "Founder",
+    "company": "DeliveryNexus",
+    "location": "Remote",
+    "start_date": "2023-03-01",
+    "end_date": null,
+    "description": "Founder of DeliveryNexus, logistics software for Nigerian delivery businesses.",
+    "category_ids": [
+      "67e993a7001622ce05c2"
+    ],
+    "technology_ids": [
+      "67e993ad0013fb6dddb3",
+      "67e993af0006e62358cf",
+      "67e993af0033b25e25c9",
+      "67e993b000153788d55c"
+    ],
+    "$id": "304bb0d16a2f43b0b449e701",
+    "$sequence": "9",
+    "$createdAt": "2026-12-20T21:50:00.000+00:00",
+    "$updatedAt": "2026-12-20T21:50:00.000+00:00",
+    "$permissions": [],
+    "$databaseId": "portfolio",
+    "$collectionId": "experiences"
   }
 ]

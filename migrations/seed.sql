@@ -492,6 +492,75 @@ INSERT OR REPLACE INTO experiences (id, title, company, location, start_date, en
     '2025-03-30T18:55:49.088+00:00',
     '2025-03-30T18:55:49.088+00:00'
   );
+INSERT OR REPLACE INTO experiences (id, title, company, location, start_date, end_date, description, category_ids, technology_ids, created_at, updated_at) VALUES (
+    'abacaddf113445ddb6149447',
+    'Founder',
+    'LivestockAI',
+    'Remote',
+    '2026-02-01',
+    NULL,
+    'Founder of LivestockAI, building Farmhand, AI for livestock farming.',
+    '["67e993a7001622ce05c2"]',
+    '["67e993b000153788d55c"]',
+    '2026-12-20T21:50:00.000+00:00',
+    '2026-12-20T21:50:00.000+00:00'
+  );
+
+INSERT OR REPLACE INTO experiences (id, title, company, location, start_date, end_date, description, category_ids, technology_ids, created_at, updated_at) VALUES (
+    '1fd52a9c075a467b9fcf7829',
+    'CTO',
+    'OneSecOS',
+    'Remote',
+    '2026-12-01',
+    NULL,
+    'Leading engineering and product at OneSecOS.',
+    '["67e993a7001622ce05c2"]',
+    '["67e993af0033b25e25c9","67e993b000153788d55c","67e993b0003148bd297b"]',
+    '2026-12-20T21:50:00.000+00:00',
+    '2026-12-20T21:50:00.000+00:00'
+  );
+
+INSERT OR REPLACE INTO experiences (id, title, company, location, start_date, end_date, description, category_ids, technology_ids, created_at, updated_at) VALUES (
+    '4d850c9c73454920ba191bb5',
+    'Software Engineer',
+    'Eweko',
+    'Remote',
+    '2025-06-01',
+    NULL,
+    'Building software for Eweko''s agricultural platform.',
+    '["67e993a6002bee8a7b4f","67e993a7001622ce05c2"]',
+    '["67e993ae00257f54f541","67e993ae0034e1b10952","67e993ac003e52b71ba3","67e993ad002516d22dc8","67e993ad0013fb6dddb3","67e993b000153788d55c"]',
+    '2026-12-20T21:50:00.000+00:00',
+    '2026-12-20T21:50:00.000+00:00'
+  );
+
+INSERT OR REPLACE INTO experiences (id, title, company, location, start_date, end_date, description, category_ids, technology_ids, created_at, updated_at) VALUES (
+    '7fa134a61f4c43239ed4b6bd',
+    'CTO',
+    'Projavi',
+    'Remote',
+    '2024-10-01',
+    NULL,
+    'Leading technology strategy and engineering at Projavi.',
+    '["67e993a7001622ce05c2"]',
+    '["67e993af0033b25e25c9","67e993b000153788d55c","67e993ad002516d22dc8","67e993b100115a0255a0"]',
+    '2026-12-20T21:50:00.000+00:00',
+    '2026-12-20T21:50:00.000+00:00'
+  );
+
+INSERT OR REPLACE INTO experiences (id, title, company, location, start_date, end_date, description, category_ids, technology_ids, created_at, updated_at) VALUES (
+    '304bb0d16a2f43b0b449e701',
+    'Founder',
+    'DeliveryNexus',
+    'Remote',
+    '2023-03-01',
+    NULL,
+    'Founder of DeliveryNexus, logistics software for Nigerian delivery businesses.',
+    '["67e993a7001622ce05c2"]',
+    '["67e993ad0013fb6dddb3","67e993af0006e62358cf","67e993af0033b25e25c9","67e993b000153788d55c"]',
+    '2026-12-20T21:50:00.000+00:00',
+    '2026-12-20T21:50:00.000+00:00'
+  );
 INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
     '67e993b5000bbc0b92e5',
     '67e993b4000b44f8c4c5',
