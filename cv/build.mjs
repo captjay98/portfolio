@@ -53,10 +53,12 @@ const BULLET_FIXES = {
   "Squashed bugs and Refactored which lead to improved performance and stability":
     "Fixed bugs and refactored the app, improving performance and stability",
   "Optimized application performance, reducing load times": "Optimised app performance, cutting load times",
+  "Built Various web applications for different clients": "Built various web applications for different clients",
 };
 const DESCRIPTION_FIXES = {
   // AirBills and Freelance shared the same one-liner on the site.
   Freelance: "Independent web development for clients, from UI to deployment and CI/CD",
+  "AirBills Digital": "Built various web applications for different clients",
 };
 const bulletText = (t) => BULLET_FIXES[t] || t;
 const descriptionText = (e) => DESCRIPTION_FIXES[e.company] || e.description;
@@ -126,10 +128,10 @@ h2 { font-size: 7.6pt; font-weight: 600; text-transform: uppercase; letter-spaci
   </div>
 </header>
 <h2>Profile</h2>
-<p class="summary">Software engineer with 7+ years building web and mobile products across agriculture, logistics and
-security operations in Nigeria. Founder of LivestockAI and DeliveryNexus, CTO at OneSecOS and Projavi, and top
+<p class="summary">Software engineer with 7+ years building web and mobile products across agriculture, logistics,
+security and edtech in Nigeria. Founder of LivestockAI and DeliveryNexus, CTO at OneSecOS and Projavi, and top
 contributor on Eweko's marketplace platform. Works mostly in TypeScript, React and Next.js on the front, Laravel/PHP
-and NestJS on the back, with Flutter for mobile — and ships to Cloudflare and Azure.</p>
+and NestJS on the back, with Flutter for mobile — and ships to Cloudflare, Azure, AWS and GCP.</p>
 <h2>Experience</h2>${roles}
 <h2>Skills</h2>
 <div class="sk"><span class="k">Frontend</span><span class="v">TypeScript, React, Next.js, TanStack, Tailwind CSS, Vue.js, Inertia.js</span></div>
