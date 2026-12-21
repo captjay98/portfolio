@@ -52,3 +52,6 @@ artifacts/
 aside-screens/
 livestockai-dark.png
 livestockai-light.png
+
+# generated CV source
+cv/cv.html

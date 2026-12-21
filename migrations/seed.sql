@@ -492,6 +492,75 @@ INSERT OR REPLACE INTO experiences (id, title, company, location, start_date, en
     '2025-03-30T18:55:49.088+00:00',
     '2025-03-30T18:55:49.088+00:00'
   );
+INSERT OR REPLACE INTO experiences (id, title, company, location, start_date, end_date, description, category_ids, technology_ids, created_at, updated_at) VALUES (
+    'abacaddf113445ddb6149447',
+    'Founder',
+    'LivestockAI',
+    'Remote',
+    '2026-02-01',
+    NULL,
+    'Founder of LivestockAI, building Farmhand and FarmOps, an AI-native operations and finance platform for commercial livestock farms in Nigeria.',
+    '["67e993a7001622ce05c2"]',
+    '["67e993b000153788d55c"]',
+    '2026-12-20T21:50:00.000+00:00',
+    '2026-12-20T21:50:00.000+00:00'
+  );
+
+INSERT OR REPLACE INTO experiences (id, title, company, location, start_date, end_date, description, category_ids, technology_ids, created_at, updated_at) VALUES (
+    '1fd52a9c075a467b9fcf7829',
+    'CTO',
+    'OneSecOS',
+    'Remote',
+    '2026-12-01',
+    NULL,
+    'Leading engineering at OneSecOS, a multi-tenant security, workforce and facility operations platform for Nigerian and UK organizations.',
+    '["67e993a7001622ce05c2"]',
+    '["67e993af0033b25e25c9","67e993b000153788d55c","67e993b0003148bd297b"]',
+    '2026-12-20T21:50:00.000+00:00',
+    '2026-12-20T21:50:00.000+00:00'
+  );
+
+INSERT OR REPLACE INTO experiences (id, title, company, location, start_date, end_date, description, category_ids, technology_ids, created_at, updated_at) VALUES (
+    '4d850c9c73454920ba191bb5',
+    'Software Engineer',
+    'Eweko',
+    'Remote',
+    '2025-06-01',
+    NULL,
+    'Building Eweko''s agricultural marketplace: a Next.js app for buyers, farmers and admins on a NestJS API, with wallets and farmer NIN verification.',
+    '["67e993a6002bee8a7b4f","67e993a7001622ce05c2"]',
+    '["67e993ae00257f54f541","67e993ae0034e1b10952","67e993ac003e52b71ba3","67e993ad002516d22dc8","67e993ad0013fb6dddb3","67e993b000153788d55c"]',
+    '2026-12-20T21:50:00.000+00:00',
+    '2026-12-20T21:50:00.000+00:00'
+  );
+
+INSERT OR REPLACE INTO experiences (id, title, company, location, start_date, end_date, description, category_ids, technology_ids, created_at, updated_at) VALUES (
+    '7fa134a61f4c43239ed4b6bd',
+    'CTO',
+    'Projavi',
+    'Remote',
+    '2024-10-01',
+    NULL,
+    'CTO at Projavi, leading engineering across a Laravel API with a TypeScript web app and a Flutter mobile app.',
+    '["67e993a7001622ce05c2"]',
+    '["67e993af0033b25e25c9","67e993b000153788d55c","67e993ad002516d22dc8","67e993b100115a0255a0"]',
+    '2026-12-20T21:50:00.000+00:00',
+    '2026-12-20T21:50:00.000+00:00'
+  );
+
+INSERT OR REPLACE INTO experiences (id, title, company, location, start_date, end_date, description, category_ids, technology_ids, created_at, updated_at) VALUES (
+    '304bb0d16a2f43b0b449e701',
+    'Founder',
+    'DeliveryNexus',
+    'Remote',
+    '2023-03-01',
+    NULL,
+    'Founder of DeliveryNexus, a multi-tenant commerce and logistics platform: Laravel 12 API, React 19 + TanStack Start web app and Flutter apps.',
+    '["67e993a7001622ce05c2"]',
+    '["67e993ad0013fb6dddb3","67e993af0006e62358cf","67e993af0033b25e25c9","67e993b000153788d55c"]',
+    '2026-12-20T21:50:00.000+00:00',
+    '2026-12-20T21:50:00.000+00:00'
+  );
 INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
     '67e993b5000bbc0b92e5',
     '67e993b4000b44f8c4c5',
@@ -6311,4 +6380,125 @@ INSERT OR REPLACE INTO visitors (id, timestamp, ip_address, user_agent, referrer
     'Nigeria',
     '2026-09-03T10:56:09.364+00:00',
     '2026-09-03T10:56:09.364+00:00'
+  );
+
+INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
+    '2a58112de6a219f574e8a9f9',
+    '1fd52a9c075a467b9fcf7829',
+    'Architected a Laravel 13 monolith with a React 19 + Inertia dashboard and mandatory TOTP two-factor authentication for platform and corporate roles',
+    0,
+    '2026-12-21T09:30:00.000+00:00',
+    '2026-12-21T09:30:00.000+00:00'
+  );
+INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
+    'cc2379da0b4376059ce82af1',
+    '1fd52a9c075a467b9fcf7829',
+    'Shipped a Sanctum REST API powering the Flutter mobile app, with real-time updates over Laravel Reverb',
+    1,
+    '2026-12-21T09:30:00.000+00:00',
+    '2026-12-21T09:30:00.000+00:00'
+  );
+INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
+    '86b026bbde01430e7a31ba78',
+    '1fd52a9c075a467b9fcf7829',
+    'Own multi-tenant data isolation, role-based access and the production release at onesecos.com',
+    2,
+    '2026-12-21T09:30:00.000+00:00',
+    '2026-12-21T09:30:00.000+00:00'
+  );
+INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
+    '7544d024e5b6a373c7d23c87',
+    'abacaddf113445ddb6149447',
+    'Built FarmOps as sole engineer (3,400+ commits): broiler cycles, catfish grow-outs and feed operations on FastAPI, TanStack and PostgreSQL',
+    0,
+    '2026-12-21T09:30:00.000+00:00',
+    '2026-12-21T09:30:00.000+00:00'
+  );
+INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
+    '4de18a78b468a8f57c31c20d',
+    'abacaddf113445ddb6149447',
+    'Designed an immutable stock ledger and naira minor-unit accounting, backed by a 6,000+ test suite',
+    1,
+    '2026-12-21T09:30:00.000+00:00',
+    '2026-12-21T09:30:00.000+00:00'
+  );
+INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
+    'ba179271770a9e761bba43f7',
+    'abacaddf113445ddb6149447',
+    'Shipped AI farm-manager assistants that draft feed orders and flag mortality trends for owner approval, plus offline-first field capture',
+    2,
+    '2026-12-21T09:30:00.000+00:00',
+    '2026-12-21T09:30:00.000+00:00'
+  );
+INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
+    '590ae0cb72e9373745de973c',
+    '4d850c9c73454920ba191bb5',
+    'Top contributor on both repos: 700 commits on the Next.js frontend, 770 on the NestJS API',
+    0,
+    '2026-12-21T09:30:00.000+00:00',
+    '2026-12-21T09:30:00.000+00:00'
+  );
+INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
+    'ea3ff02dfdcba8516a503b41',
+    '4d850c9c73454920ba191bb5',
+    'Implemented farmer NIN verification end to end across the Next.js app and the NestJS backend',
+    1,
+    '2026-12-21T09:30:00.000+00:00',
+    '2026-12-21T09:30:00.000+00:00'
+  );
+INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
+    '54d0a26f06814b9cc773e63f',
+    '4d850c9c73454920ba191bb5',
+    'Built marketplace, wallet and admin modules on a TypeORM feature-module monolith',
+    2,
+    '2026-12-21T09:30:00.000+00:00',
+    '2026-12-21T09:30:00.000+00:00'
+  );
+INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
+    '58f6364b8799ffac60fb19ed',
+    '7fa134a61f4c43239ed4b6bd',
+    'Designed the Laravel API: payments, subscriptions, promotions, notifications and admin tooling (340+ commits)',
+    0,
+    '2026-12-21T09:30:00.000+00:00',
+    '2026-12-21T09:30:00.000+00:00'
+  );
+INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
+    'ead9cfdf25fe9b4c62c37a7a',
+    '7fa134a61f4c43239ed4b6bd',
+    'Delivered the TypeScript web frontend and Flutter mobile app against one authenticated API',
+    1,
+    '2026-12-21T09:30:00.000+00:00',
+    '2026-12-21T09:30:00.000+00:00'
+  );
+INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
+    '38afa671510d03a0318d0e89',
+    '7fa134a61f4c43239ed4b6bd',
+    'Lead a small multidisciplinary team on shared backend and mobile architecture',
+    2,
+    '2026-12-21T09:30:00.000+00:00',
+    '2026-12-21T09:30:00.000+00:00'
+  );
+INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
+    'db6d590655c81452c06098b5',
+    '304bb0d16a2f43b0b449e701',
+    'Built the platform solo: 1,800+ commits across the Laravel 12 API, TanStack Start web app and Flutter mobile apps',
+    0,
+    '2026-12-21T09:30:00.000+00:00',
+    '2026-12-21T09:30:00.000+00:00'
+  );
+INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
+    '75c3032ce932a11262308ead',
+    '304bb0d16a2f43b0b449e701',
+    'Designed multi-tenant infrastructure covering 15+ verticals from retail to pharmacy to agriculture',
+    1,
+    '2026-12-21T09:30:00.000+00:00',
+    '2026-12-21T09:30:00.000+00:00'
+  );
+INSERT OR REPLACE INTO experience_accomplishments (id, experience_id, text, `order`, created_at, updated_at) VALUES (
+    'cf13576f01f328913d22508f',
+    '304bb0d16a2f43b0b449e701',
+    'Own product, engineering and delivery since 2023',
+    2,
+    '2026-12-21T09:30:00.000+00:00',
+    '2026-12-21T09:30:00.000+00:00'
   );

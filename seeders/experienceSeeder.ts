@@ -70,6 +70,56 @@ export const experienceData = [
       "Tailwind CSS",
     ],
   },
+  {
+    title: "Founder",
+    company: "LivestockAI",
+    location: "Remote",
+    start_date: "2026-02-01",
+    end_date: null,
+    description: "Founder of LivestockAI, building Farmhand and FarmOps, an AI-native operations and finance platform for commercial livestock farms in Nigeria.",
+    category_ids: ["Backend Development"],
+    technology_ids: ["PostgreSQL"],
+  },
+  {
+    title: "CTO",
+    company: "OneSecOS",
+    location: "Remote",
+    start_date: "2026-12-01",
+    end_date: null,
+    description: "Leading engineering at OneSecOS, a multi-tenant security, workforce and facility operations platform for Nigerian and UK organizations.",
+    category_ids: ["Backend Development"],
+    technology_ids: ["Laravel", "PostgreSQL", "Docker"],
+  },
+  {
+    title: "Software Engineer",
+    company: "Eweko",
+    location: "Remote",
+    start_date: "2025-06-01",
+    end_date: null,
+    description: "Building Eweko's agricultural marketplace: a Next.js app for buyers, farmers and admins on a NestJS API, with wallets and farmer NIN verification.",
+    category_ids: ["Frontend Development", "Backend Development"],
+    technology_ids: ["Node.js", "Express", "React", "Next.js", "TypeScript", "PostgreSQL"],
+  },
+  {
+    title: "CTO",
+    company: "Projavi",
+    location: "Remote",
+    start_date: "2024-10-01",
+    end_date: null,
+    description: "CTO at Projavi, leading engineering across a Laravel API with a TypeScript web app and a Flutter mobile app.",
+    category_ids: ["Backend Development"],
+    technology_ids: ["Laravel", "PostgreSQL", "Next.js", "Flutter"],
+  },
+  {
+    title: "Founder",
+    company: "DeliveryNexus",
+    location: "Remote",
+    start_date: "2023-03-01",
+    end_date: null,
+    description: "Founder of DeliveryNexus, a multi-tenant commerce and logistics platform: Laravel 12 API, React 19 + TanStack Start web app and Flutter apps.",
+    category_ids: ["Backend Development"],
+    technology_ids: ["TypeScript", "Bun", "Laravel", "PostgreSQL"],
+  },
 ];
 
 // Create accomplishments for experiences
@@ -203,7 +253,9 @@ export const seedExperiences = async () => {
       };
 
       const createdExp = await experienceService.createExperience(mappedExp);
-      experienceMap[exp.title] = createdExp.id;
+      // Dropdowns reuse titles (two roles are both "Software Engineer"), so also key by company.
+      experienceMap[exp.title] = experienceMap[exp.title] || createdExp.id;
+      experienceMap[exp.company] = createdExp.id;
     }
 
     // Create accomplishments for each experience
@@ -230,6 +282,46 @@ export const seedExperiences = async () => {
           "Developed responsive UI components used across multiple projects",
           "Developed Monolithic and Microservices applications for various clients",
           "Implemented CI/CD pipelines and automated deployment processes",
+        ],
+      },
+      {
+        experience_id: experienceMap["OneSecOS"],
+        accomplishments: [
+          "Architected a Laravel 13 monolith with a React 19 + Inertia dashboard and mandatory TOTP two-factor authentication for platform and corporate roles",
+          "Shipped a Sanctum REST API powering the Flutter mobile app, with real-time updates over Laravel Reverb",
+          "Own multi-tenant data isolation, role-based access and the production release at onesecos.com",
+        ],
+      },
+      {
+        experience_id: experienceMap["LivestockAI"],
+        accomplishments: [
+          "Built FarmOps as sole engineer (3,400+ commits): broiler cycles, catfish grow-outs and feed operations on FastAPI, TanStack and PostgreSQL",
+          "Designed an immutable stock ledger and naira minor-unit accounting, backed by a 6,000+ test suite",
+          "Shipped AI farm-manager assistants that draft feed orders and flag mortality trends for owner approval, plus offline-first field capture",
+        ],
+      },
+      {
+        experience_id: experienceMap["Eweko"],
+        accomplishments: [
+          "Top contributor on both repos: 700 commits on the Next.js frontend, 770 on the NestJS API",
+          "Implemented farmer NIN verification end to end across the Next.js app and the NestJS backend",
+          "Built marketplace, wallet and admin modules on a TypeORM feature-module monolith",
+        ],
+      },
+      {
+        experience_id: experienceMap["Projavi"],
+        accomplishments: [
+          "Designed the Laravel API: payments, subscriptions, promotions, notifications and admin tooling (340+ commits)",
+          "Delivered the TypeScript web frontend and Flutter mobile app against one authenticated API",
+          "Lead a small multidisciplinary team on shared backend and mobile architecture",
+        ],
+      },
+      {
+        experience_id: experienceMap["DeliveryNexus"],
+        accomplishments: [
+          "Built the platform solo: 1,800+ commits across the Laravel 12 API, TanStack Start web app and Flutter mobile apps",
+          "Designed multi-tenant infrastructure covering 15+ verticals from retail to pharmacy to agriculture",
+          "Own product, engineering and delivery since 2023",
         ],
       },
     ];
