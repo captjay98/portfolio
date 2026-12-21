@@ -15,16 +15,12 @@ interface WorkerRequestContext {
 const requestStore = new AsyncLocalStorage<WorkerRequestContext>();
 (globalThis as any).__getRequestContext__ = () => requestStore.getStore();
 
-function hasValidAdminSession(request: Request): boolean {
-  const cookieHeader = request.headers.get("cookie") || "";
-  const match = cookieHeader.match(/admin_session=([^;]+)/);
-  if (!match) return false;
-  try {
-    const parsed = JSON.parse(atob(decodeURIComponent(match[1])));
-    return Boolean(parsed && parsed.email);
-  } catch {
-    return false;
-  }
+import { getSessionFromCookieHeader } from "@app/lib/session";
+
+async function hasValidAdminSession(request: Request, env?: any): Promise<boolean> {
+  const secret = env?.SESSION_SECRET || (globalThis as any).env?.SESSION_SECRET;
+  const user = await getSessionFromCookieHeader(request.headers.get("cookie") || "", secret);
+  return Boolean(user);
 }
 
 export default {
@@ -85,7 +81,7 @@ export default {
       //    so TanStack Start never orphans a module-cached lazy route promise across requests.
       if (url.pathname.startsWith("/admin")) {
         const isLoginPath = url.pathname === "/admin/login" || url.pathname === "/admin/login/";
-        if (!isLoginPath && !hasValidAdminSession(request)) {
+        if (!isLoginPath && !(await hasValidAdminSession(request, env))) {
           const redirectTarget = new URL("/admin/login", url.origin);
           redirectTarget.searchParams.set("redirect", `${url.pathname}${url.search}`);
           return new Response(null, {

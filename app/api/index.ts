@@ -1,6 +1,7 @@
 import { getDb } from "@app/db";
 import * as schema from "@app/db/schema";
 import { eq, desc, asc, sql, gte, gt, and, notLike, isNotNull } from "drizzle-orm";
+import { createSessionToken, getSessionFromCookieHeader, hashPassword, isPbkdf2Hash, verifyPassword } from "@app/lib/session";
 
 function json(data: any, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(data), {
@@ -26,12 +27,27 @@ export async function handleApiRequest(request: Request, env: any, ctx: any): Pr
     // --- AUTH ROUTES ---
     if (path === "auth/login" && method === "POST") {
       const { email, password } = await request.json() as any;
-      // In production or admin, verify credentials
-      // Default admin password or admin_users check
+      const secret = env.SESSION_SECRET as string | undefined;
+      if (!secret) {
+        return json({ message: "SESSION_SECRET is not configured on the worker" }, 500);
+      }
+
       const [user] = await db.select().from(schema.adminUsers).where(eq(schema.adminUsers.email, email));
-      
-      const isValid = (user && user.password_hash === password) || 
-                      (email === "captjay98@gmail.com" && (password === "Strong_Password" || password === "admin" || password.length >= 6));
+      const stored = (user?.password_hash as string) || "";
+
+      let isValid = false;
+      if (user && stored) {
+        if (isPbkdf2Hash(stored)) {
+          isValid = await verifyPassword(password, stored);
+        } else if (await verifyPassword(password, stored)) {
+          // Legacy plaintext credential: accept once, then upgrade the stored hash.
+          isValid = true;
+          await db
+            .update(schema.adminUsers)
+            .set({ password_hash: await hashPassword(password) })
+            .where(eq(schema.adminUsers.id, user.id));
+        }
+      }
 
       if (!isValid) {
         return json({ message: "Invalid credentials" }, 401);
@@ -39,25 +55,20 @@ export async function handleApiRequest(request: Request, env: any, ctx: any): Pr
 
       const sessionUser = {
         id: user?.id || "admin",
-        email: email,
+        email: user?.email || email,
         name: user?.name || "Jamal Ibrahim Umar",
         role: "admin",
       };
 
-      const sessionCookie = `admin_session=${encodeURIComponent(btoa(JSON.stringify(sessionUser)))}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`;
+      const token = await createSessionToken(sessionUser, secret);
+      const sessionCookie = `admin_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=2592000`;
       return json({ success: true, user: sessionUser }, 200, { "Set-Cookie": sessionCookie });
     }
 
     if (path === "auth/me" && method === "GET") {
-      const cookieHeader = request.headers.get("cookie") || "";
-      const match = cookieHeader.match(/admin_session=([^;]+)/);
-      if (!match) return json({ user: null }, 401);
-      try {
-        const user = JSON.parse(atob(decodeURIComponent(match[1])));
-        return json({ user });
-      } catch {
-        return json({ user: null }, 401);
-      }
+      const user = await getSessionFromCookieHeader(request.headers.get("cookie") || "", env.SESSION_SECRET);
+      if (!user) return json({ user: null }, 401);
+      return json({ user });
     }
 
     if (path === "auth/logout" && method === "POST") {
